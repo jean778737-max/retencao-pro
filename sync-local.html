@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Retenção Pro · Sync Local</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--surface:#1a1a1a;--border:#343434;--text:#f2f2f2;--muted:#b4b4b4;--accent:#087d72;--green:#36d399;--red:#ff7777;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45}main{margin:auto;max-width:680px;padding:24px 16px calc(32px + env(safe-area-inset-bottom))}header{display:flex;align-items:center;gap:13px;margin:3px 0 23px}.logo{width:46px;height:46px;border-radius:15px;background:#0b3a35;color:#4ed5bf;display:grid;place-items:center;font-size:30px;font-weight:600}.title{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px;margin:5px 0 0}.test-label{font-size:11px;letter-spacing:.06em;color:#76dacb;font-weight:700;margin:0 0 4px}.card{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:17px;margin-bottom:14px}.card h2{font-size:18px;margin:0 0 10px;letter-spacing:-.2px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#252525;padding:12px;border-radius:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:25px;display:block;overflow-wrap:anywhere}.status{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}.dot{width:10px;height:10px;border-radius:50%;background:#999;flex:none}.dot.ok{background:var(--green)}.dot.warn{background:#eab54b}.dot.err{background:var(--red)}p{margin:8px 0;color:var(--muted)}.small{font-size:13px}.hint{color:var(--muted);font-size:13px;margin:5px 0 10px}.alert{background:#222;border:1px solid #383838;border-radius:12px;padding:12px;font-size:13px;color:var(--muted);margin:0 0 16px}.feedback{margin-top:9px;font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.feedback.ok{color:var(--green)}.feedback.err{color:var(--red)}button{font:inherit;font-weight:650;border:1px solid transparent;border-radius:11px;padding:12px 13px;min-height:48px;cursor:pointer;background:var(--accent);color:white;touch-action:manipulation;text-align:center}button.alt{background:#242424;border-color:#454545;color:var(--text)}button.flat{padding:5px 10px;font-size:13px;min-height:38px;background:transparent;border-color:#444;color:var(--muted)}button:disabled{opacity:.42;cursor:default}button:focus-visible,input:focus,textarea:focus{outline:2px solid #44b9aa;outline-offset:2px}.wide{width:100%;margin:6px 0}.kicker{font-size:12px;color:#7fd3c8;font-weight:650;margin-bottom:8px}label{display:block;font-weight:600;font-size:14px;margin:13px 0 5px}textarea,input{display:block;width:100%;background:#0e0e0e;color:var(--text);border:1px solid #454545;border-radius:10px;padding:11px;font:inherit;min-height:44px}textarea{resize:vertical;min-height:78px}textarea.code{font:12px ui-monospace,monospace;min-height:85px;overflow-wrap:anywhere}input[type=file]{font-size:14px}.record{border:1px solid #404040;border-radius:13px;padding:12px;background:#202020;margin-top:10px}.record h3{margin:0;font-size:16px;overflow-wrap:anywhere}.record p{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.record img{width:100%;max-height:300px;object-fit:contain;background:#111;border-radius:9px;margin-top:8px;display:block}.record small{font-size:12px;color:var(--muted)}details{margin-top:10px;color:var(--muted);font-size:13px}summary{cursor:pointer;color:var(--text)}ol{padding-left:18px}li{margin:7px 0}progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin-top:8px}footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0}[hidden]{display:none!important}@media(max-width:380px){.grid{grid-template-columns:1fr}.title{font-size:22px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo" aria-hidden="true">↔</div><div><div class="test-label">LABORATÓRIO · V1</div><h1 class="title">Retenção Sync Local</h1><p class="sub">Teste direto entre iPhone e iPad</p></div></header>
+<div class="alert"><strong style="color:#fff">Modo de teste isolado.</strong> Não lê, modifica ou restaura o caderno do Retenção Pro. Registros de teste ficam somente neste navegador e no aparelho pareado.</div>
+<section class="card">
+<div class="row"><h2 style="margin:0">Conexão local</h2><span class="status" id="connStatus"><span class="dot" id="connDot"></span><span id="connText">Desconectado</span></span></div>
+<p class="small" id="connHint">Abra esta página nos dois aparelhos, na mesma rede Wi-Fi. Mantenha ambas as telas abertas.</p>
+<div id="roles">
+<div class="grid" style="margin-top:14px"><button id="start">Iniciar conexão</button><button id="join" class="alt">Receber conexão</button></div>
+<details><summary>Como parear sem servidor</summary><ol><li>No iPhone, toque em <b>Iniciar conexão</b> e copie o código.</li><li>No iPad, toque em <b>Receber conexão</b>, cole o código e gere a resposta.</li><li>Copie a resposta do iPad, cole no iPhone e conclua a conexão.</li></ol><p>Para copiar e colar entre aparelhos Apple: mesma Conta Apple, Wi-Fi, Bluetooth e Handoff ativos. Se a função não estiver disponível, troque os códigos por outro meio confiável. Os códigos só têm informações de conexão, não suas questões.</p></details>
+</div>
+<div id="pair" hidden>
+<div class="kicker" id="pairStep"></div>
+<div id="localWrap" hidden>
+<label for="localCode" id="localLabel">Código gerado</label><textarea class="code" id="localCode" readonly spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<button class="wide alt" id="copy">Copiar código</button>
+</div>
+<div id="remoteWrap" hidden>
+<label for="remoteCode" id="remoteLabel">Código do outro aparelho</label><textarea class="code" id="remoteCode" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Toque e cole o código aqui"></textarea>
+<div class="grid"><button class="alt" id="paste">Colar código</button><button id="apply">Concluir</button></div>
+</div>
+<p id="pairFeedback" class="feedback" aria-live="polite"></p>
+<button class="wide flat" id="resetPair">Cancelar / nova conexão</button>
+</div>
+<div id="online" hidden>
+<button class="wide" id="sync">Sincronizar agora</button>
+<p id="transferStatus" class="feedback" aria-live="polite">Conexão pronta. Aperte em apenas um aparelho.</p>
+<progress id="transferProgress" value="0" max="100" hidden></progress>
+<p class="hint" id="lastSync">Nenhuma sincronização nesta sessão.</p>
+<button class="wide flat" id="disconnect">Desconectar</button>
+</div>
+</section>
+<section class="card">
+<h2>Caderno de teste</h2>
+<div class="grid" style="margin-bottom:12px"><div class="stat"><span>Questões neste aparelho</span><strong id="count">0</strong></div><div class="stat"><span>Dados de teste</span><strong id="size" style="font-size:21px">0 KB</strong></div></div>
+<button class="wide alt" id="demo">+ Adicionar questão demonstrativa</button>
+<details id="custom"><summary>Testar com seu próprio print</summary>
+<label for="name">Título da questão</label><input id="name" maxlength="160" placeholder="Ex.: Cultura corporal">
+<label for="note">Anotação</label><textarea id="note" maxlength="10000" placeholder="Escreva uma observação de teste"></textarea>
+<label for="image">Print (até 2 MB, JPEG/PNG/WebP)</label><input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+<button class="wide" id="add">Salvar no caderno de teste</button>
+</details>
+<p id="localFeedback" class="feedback" aria-live="polite"></p>
+<div id="records"></div>
+</section>
+<section class="card">
+<h2>Diagnóstico</h2>
+<p class="small" id="diagnostic">Verificando os recursos do navegador…</p>
+<details><summary>Limites deste teste</summary><p>O pareamento deve ser repetido se a conexão for encerrada. Não há servidor de pareamento, STUN ou TURN; o roteador, o navegador ou a rede podem bloquear a comunicação local. Limite de 100 registros e 12 MB por sincronização de laboratório. O sistema experimental incorpora registros novos por identificador, sem duplicar; não edita nem exclui questões existentes. A integração com os editais, revisões, edições, exclusões e conflitos do caderno principal será uma etapa posterior.</p></details>
+</section>
+<footer>Teste independente · Nenhuma conta ou chave de serviço externo</footer>
+</main>
+<script>
+'use strict';
+(() => {
+const $=id=>document.getElementById(id);
+const DB='retencao-sync-local-lab-v1', MAX_BYTES=12*1024*1024, MAX_IMAGE=2*1024*1024, MAX_RECORDS=100, CHUNK=12*1024;
+const enc=new TextEncoder(), dec=new TextDecoder('utf-8',{fatal:true});
+let db=null, records=[], device='', pc=null, dc=null, epoch=0, role='', stage='', busy=null, incoming=null, work=Promise.resolve(), timer=null, connectionTimer=null, ready=false, pendingWrite=null;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const status=(text,kind='')=>{$('connText').textContent=text;$('connDot').className='dot '+kind};
+const feedback=(id,text,kind='')=>{const el=$(id);el.textContent=text;el.className='feedback '+kind};
+const errText=e=>e instanceof Error?e.message:String(e);
+const pretty=n=>n>=1024*1024?(n/1024/1024).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB';
+const openDB=()=>new Promise((resolve,reject)=>{let req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onerror=()=>reject(req.error);req.onsuccess=()=>resolve(req.result)});
+function readDB(){return new Promise((resolve,reject)=>{let tx=db.transaction('state','readonly'),q=tx.objectStore('state').get('local');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+function writeDB(value){return new Promise((resolve,reject)=>{let tx=db.transaction('state','readwrite');tx.objectStore('state').put(value,'local');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Gravação interrompida.'))})}
+function clone(r){return {id:r.id,title:r.title,note:r.note,image:r.image,created:r.created,by:r.by}}
+function checkRecord(r){
+ if(!r||typeof r!=='object'||typeof r.id!=='string'||!(/^[a-z0-9-]{16,64}$/i.test(r.id))||typeof r.title!=='string'||!r.title.trim()||r.title.length>160||typeof r.note!=='string'||r.note.length>10000||typeof r.created!=='string'||r.created.length>35||!Number.isFinite(Date.parse(r.created))||typeof r.by!=='string'||!(/^[a-z0-9-]{16,64}$/i.test(r.by))||typeof r.image!=='string'||r.image.length>Math.ceil(MAX_IMAGE/3)*4+100||r.image&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.image))throw Error('Registro inválido ou imagem incompatível.');
+ return clone(r);
+}
+function validateList(a){if(!Array.isArray(a)||a.length>MAX_RECORDS)throw Error('Limite de 100 registros de teste.');let ids=new Set();return a.map(r=>{let v=checkRecord(r);if(ids.has(v.id))throw Error('Identificador repetido no pacote.');ids.add(v.id);return v})}
+function serialize(a){let bytes=enc.encode(JSON.stringify({protocol:'retencao-local-1',records:a}));if(bytes.length>MAX_BYTES)throw Error('Este teste aceita até 12 MB por sincronização.');return bytes}
+async function persist(next){validateList(next);serialize(next);await writeDB({device,records:next});records=next;render()}
+function render(){
+ $('count').textContent=records.length;$('size').textContent=pretty(serialize(records).length);
+ let root=$('records');root.replaceChildren();
+ if(!records.length){let p=document.createElement('p');p.className='hint';p.textContent='Nenhuma questão de teste. Adicione uma no iPhone e sincronize.';root.append(p);return}
+ for(let r of [...records].sort((a,b)=>b.created.localeCompare(a.created))){
+  let el=document.createElement('article');el.className='record';let h=document.createElement('h3');h.textContent=r.title;el.append(h);
+  let sub=document.createElement('small');sub.textContent=(r.by===device?'Criada neste aparelho':'Recebida de outro aparelho')+' · '+new Date(r.created).toLocaleString('pt-BR');el.append(sub);
+  if(r.note){let p=document.createElement('p');p.textContent=r.note;el.append(p)}
+  if(r.image){let im=document.createElement('img');im.alt='Print da questão de teste';im.src=r.image;im.loading='lazy';el.append(im)}
+  root.append(el)
+ }
+}
+function setLocalActions(enabled){for(const id of ['demo','add','start','join'])$(id).disabled=!enabled}
+async function addRecord(title,note,image){if(busy||pendingWrite)throw Error('Aguarde a operação em andamento.');if(!ready)throw Error('Armazenamento local indisponível.');const r=checkRecord({id:uid(),title,note,image,created:new Date().toISOString(),by:device});$('sync').disabled=true;pendingWrite=persist([...records,r]);try{await pendingWrite;feedback('localFeedback','Questão salva no laboratório.','ok')}finally{pendingWrite=null;$('sync').disabled=dc?.readyState!=='open'||!!busy}}
+function demoImage(){let c=document.createElement('canvas');c.width=1000;c.height=1250;let g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1000,1250);g.fillStyle='#087d72';g.fillRect(0,0,1000,100);g.fillStyle='white';g.font='bold 38px sans-serif';g.fillText('Retenção Pro · questão de teste',42,63);g.fillStyle='#222';g.font='bold 42px sans-serif';g.fillText('Educação Física',42,170);g.font='29px sans-serif';const lines=['Material demonstrativo para validar o envio.','O caderno permite registrar uma questão,','um print e uma anotação de aprendizagem.','','Exemplo de anotação:','Distinguir os objetivos da aprendizagem dos','instrumentos empregados na avaliação.','','Este registro não é uma questão oficial.'];lines.forEach((t,i)=>g.fillText(t,42,245+i*54));g.fillStyle='#fbf181';g.fillRect(37,242+5*54-28,920,40);g.fillStyle='#222';g.fillText(lines[5],42,245+5*54);g.fillStyle='#eee';g.fillRect(40,990,920,175);g.fillStyle='#444';g.font='25px sans-serif';g.fillText('Teste de imagem · '+new Date().toLocaleString('pt-BR'),64,1045);g.fillText('O print deve aparecer no outro dispositivo.',64,1093);return c.toDataURL('image/jpeg',.92)}
+function fileURL(f){return new Promise((resolve,reject)=>{if(!f)return resolve('');if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>MAX_IMAGE)return reject(Error('Escolha JPEG, PNG ou WebP de até 2 MB.'));let r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Não foi possível ler o print.'));r.readAsDataURL(f)})}
+$('demo').onclick=async()=>{try{$('demo').disabled=true;await addRecord('Educação Física · questão demonstrativa','Diferenciar objetivos e instrumentos de avaliação. Esta anotação é um teste.',demoImage())}catch(e){feedback('localFeedback',errText(e),'err')}finally{$('demo').disabled=!ready||!!busy}};
+$('add').onclick=async()=>{try{$('add').disabled=true;const t=$('name').value.trim(),n=$('note').value;if(!t)throw Error('Digite o título da questão.');await addRecord(t,n,await fileURL($('image').files[0]));$('name').value='';$('note').value='';$('image').value='';$('custom').open=false}catch(e){feedback('localFeedback',errText(e),'err')}finally{$('add').disabled=!ready||!!busy}};
+function disconnect(show=true){
+ epoch++;clearTimeout(timer);clearTimeout(connectionTimer);timer=null;connectionTimer=null;busy=null;incoming=null;work=Promise.resolve();try{dc?.close()}catch{}try{pc?.close()}catch{}dc=null;pc=null;role='';stage='';
+ $('roles').hidden=false;$('pair').hidden=true;$('online').hidden=true;$('localWrap').hidden=true;$('remoteWrap').hidden=true;$('localCode').value='';$('remoteCode').value='';$('transferProgress').hidden=true;$('apply').disabled=false;setLocalActions(ready);if(show){status('Desconectado');$('connHint').textContent='Abra esta página nos dois aparelhos, na mesma rede Wi-Fi. Mantenha ambas as telas abertas.'}
+}
+function makePeer(which){
+ disconnect(false);role=which;const gen=epoch;
+ if(!window.RTCPeerConnection)throw Error('Este navegador não disponibiliza WebRTC.');
+ if(!window.isSecureContext)throw Error('Abra a página publicada por HTTPS, não pelo visualizador de arquivos.');
+ pc=new RTCPeerConnection({iceServers:[],iceTransportPolicy:'all'});
+ pc.onconnectionstatechange=()=>{if(gen!==epoch)return;let state=pc.connectionState;if(state==='connected'&&dc?.readyState==='open')onConnected();else if(['failed','closed'].includes(state)){connectionProblem('Conexão encerrada ou bloqueada pela rede. Faça um novo pareamento.')}else if(state==='disconnected'){status('Conexão interrompida','warn');feedback('transferStatus','A conexão foi interrompida. Mantenha as duas telas abertas.','err');if(busy)abort('Conexão interrompida.',false)}};
+ pc.oniceconnectionstatechange=()=>{if(gen!==epoch)return;const s=pc.iceConnectionState;$('diagnostic').textContent='WebRTC disponível · ICE: '+s+' · sem servidores de retransmissão.';if(s==='failed')connectionProblem('O Wi-Fi ou o navegador bloqueou o caminho local. Tente a mesma rede, sem isolamento de clientes ou VPN.');};
+ pc.ondatachannel=e=>{if(gen===epoch&&role==='receiver'&&e.channel.label==='retencao-local-1')wire(e.channel,gen);else e.channel.close()};
+ $('roles').hidden=true;$('pair').hidden=false;status('Pareando','warn');$('connHint').textContent='Troque os códigos somente com seu próprio dispositivo.';
+ if(which==='sender')wire(pc.createDataChannel('retencao-local-1',{ordered:true}),gen);
+ return gen;
+}
+function connectionProblem(message){clearTimeout(connectionTimer);status('Não conectado','err');if(busy)abort(message,false);$('sync').disabled=true;feedback($('pair').hidden?'transferStatus':'pairFeedback',message,'err')}
+function onConnected(){clearTimeout(connectionTimer);$('roles').hidden=true;$('pair').hidden=true;$('online').hidden=false;$('sync').disabled=!!busy||!!pendingWrite;status('Conectado','ok');$('connHint').textContent='Canal direto aberto. Aperte Sincronizar em um dos aparelhos.';if(!busy)feedback('transferStatus','Conexão pronta para trocar registros.','ok');}
+function wire(ch,gen){dc=ch;ch.binaryType='arraybuffer';ch.onopen=()=>{if(gen===epoch)onConnected()};ch.onclose=()=>{if(gen===epoch)connectionProblem('Canal fechado. Faça um novo pareamento.');};ch.onerror=()=>{if(gen===epoch)connectionProblem('Erro no canal de dados.');};ch.onmessage=e=>{if(gen!==epoch)return;work=work.then(()=>gen===epoch&&receive(e.data,gen)).catch(e=>{if(gen===epoch)abort(errText(e),true)})}}
+function ensureGen(gen){if(gen!==epoch||!pc)throw Error('Conexão cancelada.')}
+async function gather(gen){
+ ensureGen(gen);let p=pc;
+ if(p.iceGatheringState!=='complete')await new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(t);p.removeEventListener('icegatheringstatechange',check);resolve()};const check=()=>{if(p.iceGatheringState==='complete')finish()};let t=setTimeout(finish,10000);p.addEventListener('icegatheringstatechange',check);check()});
+ ensureGen(gen);let d=p.localDescription;if(!d||!d.sdp.includes('a=candidate:'))throw Error('Nenhum endereço de conexão local disponível. Verifique o Wi-Fi e tente novamente.');return {type:d.type,sdp:d.sdp}
+}
+function pack(d){return 'RPS1.'+btoa(JSON.stringify(d))}
+function unpack(raw,type){let s=raw.trim().replace(/\s+/g,'');if(s.length>35000||!s.startsWith('RPS1.'))throw Error('Código de pareamento inválido.');let v;try{v=JSON.parse(atob(s.slice(5)))}catch{throw Error('Código de pareamento inválido.')}if(v?.type!==type||typeof v.sdp!=='string'||!v.sdp.startsWith('v=0')||!v.sdp.includes('m=application')||!v.sdp.includes('a=candidate:'))throw Error('Código incorreto para esta etapa.');return {type:v.type,sdp:v.sdp}}
+function showLocal(d,label){$('localLabel').textContent=label;$('localCode').value=pack(d);$('localWrap').hidden=false}
+function askRemote(label,button){$('remoteLabel').textContent=label;$('remoteCode').value='';$('apply').textContent=button;$('remoteWrap').hidden=false;$('apply').disabled=false}
+function waitConnect(){clearTimeout(connectionTimer);connectionTimer=setTimeout(()=>{if(dc?.readyState!=='open')connectionProblem('Não conectou em 30 segundos. Confirme a mesma rede Wi-Fi e refaça o pareamento.')},30000)}
+$('start').onclick=async()=>{let gen;try{gen=makePeer('sender');stage='offer';$('pairStep').textContent='1 · Criar código de conexão';feedback('pairFeedback','Preparando conexão local…');await pc.setLocalDescription(await pc.createOffer());let d=await gather(gen);showLocal(d,'Código do iPhone / dispositivo inicial');$('pairStep').textContent='2 · Copie o código para o outro aparelho';askRemote('Cole aqui o código de resposta do outro aparelho','Concluir conexão');stage='answer';feedback('pairFeedback','No outro aparelho, escolha Receber conexão. Depois copie a resposta para cá.')}catch(e){if(gen===undefined||gen===epoch)connectionProblem(errText(e))}};
+$('join').onclick=()=>{try{makePeer('receiver');stage='accept';$('pairStep').textContent='1 · Receber o código do outro aparelho';askRemote('Cole o código inicial','Gerar resposta');feedback('pairFeedback','Use o código copiado do aparelho que iniciou a conexão.')}catch(e){connectionProblem(errText(e))}};
+$('apply').onclick=async()=>{const gen=epoch;try{$('apply').disabled=true;const raw=$('remoteCode').value;if(stage==='accept'){await pc.setRemoteDescription(unpack(raw,'offer'));await pc.setLocalDescription(await pc.createAnswer());const d=await gather(gen);ensureGen(gen);showLocal(d,'Código de resposta');$('remoteWrap').hidden=true;$('pairStep').textContent='2 · Copie a resposta para o aparelho inicial';stage='waiting';feedback('pairFeedback','Cole a resposta no primeiro aparelho e toque em Concluir conexão.');}else if(stage==='answer'){await pc.setRemoteDescription(unpack(raw,'answer'));ensureGen(gen);$('remoteWrap').hidden=true;stage='waiting';$('pairStep').textContent='Conectando…';feedback('pairFeedback','Aguardando abertura do canal direto.');if(dc?.readyState!=='open')waitConnect();}else throw Error('Etapa inválida.')}catch(e){if(gen===epoch){feedback('pairFeedback',errText(e),'err');if(pc?.signalingState==='stable'&&stage==='answer'||pc?.signalingState!=='have-remote-offer'&&stage==='accept'&&pc?.remoteDescription)connectionProblem('Pareamento não pôde ser concluído. Reinicie.');else $('apply').disabled=false;}}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('localCode').value);feedback('pairFeedback','Código copiado. Cole no outro aparelho.','ok')}catch{$('localCode').focus();$('localCode').select();feedback('pairFeedback','Selecione e copie o código pelo menu do iOS.')}};
+$('paste').onclick=async()=>{try{$('remoteCode').value=await navigator.clipboard.readText();feedback('pairFeedback','Código colado.')}catch{$('remoteCode').focus();feedback('pairFeedback','Toque e segure no campo e escolha Colar.')}};
+$('resetPair').onclick=$('disconnect').onclick=()=>disconnect();
+function sendJSON(obj){if(dc?.readyState!=='open')throw Error('O canal não está aberto.');dc.send(JSON.stringify(obj))}
+const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+function progress(v,label){$('transferProgress').hidden=false;$('transferProgress').value=Math.min(100,Math.max(0,v));if(label)feedback('transferStatus',label)}
+function setBusy(mode,id){busy={mode,id,added:0,sent:0};$('sync').disabled=true;setLocalActions(false);clearTimeout(timer);timer=setTimeout(()=>abort('Tempo limite da transferência atingido. Tente novamente.',true),120000)}
+function finish(text){busy=null;incoming=null;clearTimeout(timer);$('sync').disabled=dc?.readyState!=='open';setLocalActions(ready);$('transferProgress').hidden=false;$('transferProgress').value=100;feedback('transferStatus',text,'ok');$('lastSync').textContent='Última sincronização concluída: '+new Date().toLocaleString('pt-BR')}
+function abort(message,notify){if(notify&&busy&&dc?.readyState==='open'){try{sendJSON({kind:'abort',id:busy.id,message:'Transferência interrompida. Tente novamente.'})}catch{}}busy=null;incoming=null;clearTimeout(timer);$('sync').disabled=dc?.readyState!=='open';setLocalActions(ready);$('transferProgress').hidden=true;feedback('transferStatus',message,'err')}
+async function sendSnapshot(id,phase,gen){
+ const current=busy;const a=records.slice(),data=serialize(a),digest=await hash(data);ensureGen(gen);if(busy!==current||current.id!==id)throw Error('Transferência cancelada.');
+ sendJSON({kind:'begin',id,phase,length:data.byteLength,sha:digest,count:a.length});
+ for(let offset=0;offset<data.length;offset+=CHUNK){
+  ensureGen(gen);if(busy!==current||dc?.readyState!=='open')throw Error('Transferência interrompida.');
+  while(dc.bufferedAmount>256*1024){await delay(25);ensureGen(gen);if(busy!==current||dc?.readyState!=='open')throw Error('Transferência interrompida.')}
+  dc.send(data.slice(offset,Math.min(offset+CHUNK,data.length)).buffer);
+  progress(100*Math.min(data.length,offset+CHUNK)/data.length,'Enviando '+pretty(Math.min(data.length,offset+CHUNK))+' de '+pretty(data.length)+'…');
+ }
+ sendJSON({kind:'end',id});progress(100,'Dados enviados. Aguardando confirmação…');current.sent=a.length;
+}
+function checkId(id){return typeof id==='string'&&/^[a-z0-9-]{16,64}$/i.test(id)}
+async function mergeList(list,gen){const current=busy;let map=new Map(records.map(r=>[r.id,r]));let added=0;for(let r of list){if(map.has(r.id)){if(JSON.stringify(clone(map.get(r.id)))!==JSON.stringify(clone(r)))throw Error('Conflito de identificador. Nenhum registro conflitante foi substituído.')}else{map.set(r.id,r);added++}}
+ ensureGen(gen);if(busy!==current)throw Error('Transferência cancelada.');await persist([...map.values()]);ensureGen(gen);return added
+}
+async function receive(raw,gen){
+ if(typeof raw!=='string'){
+  if(!incoming||!busy)throw Error('Bloco recebido sem início de transferência.');let chunk=raw instanceof ArrayBuffer?new Uint8Array(raw):raw instanceof Blob?new Uint8Array(await raw.arrayBuffer()):null;
+  if(!chunk||!chunk.length||chunk.length>CHUNK||incoming.offset+chunk.length>incoming.length)throw Error('Tamanho do bloco inválido.');
+  incoming.bytes.set(chunk,incoming.offset);incoming.offset+=chunk.length;progress(incoming.offset/incoming.length*100,'Recebendo '+pretty(incoming.offset)+' de '+pretty(incoming.length)+'…');return;
+ }
+ let m;try{if(raw.length>4096)throw Error('mensagem longa');m=JSON.parse(raw)}catch{throw Error('Mensagem de controle inválida.')}
+ if(!m||!checkId(m.id))throw Error('Identificador inválido.');
+ if(m.kind==='abort'){if(busy?.id===m.id)abort('O outro aparelho interrompeu a transferência. Tente novamente.',false);return}
+ if(m.kind==='begin'){
+  if(m.phase==='push'&&busy){sendJSON({kind:'abort',id:m.id});abort('Os dois aparelhos iniciaram ao mesmo tempo. Aperte em apenas um.',true);return}
+  if(m.phase==='push'){if(pendingWrite)await pendingWrite;ensureGen(gen);if(busy)throw Error('Outra operação de sincronização foi iniciada.');setBusy('respond',m.id);}
+  if(!busy||busy.id!==m.id||incoming||(m.phase!=='push'&&!(m.phase==='return'&&busy.mode==='init')))throw Error('Sequência de transferência inválida.');
+  if(!Number.isInteger(m.length)||m.length<1||m.length>MAX_BYTES||typeof m.sha!=='string'||!/^[a-f0-9]{64}$/.test(m.sha)||!Number.isInteger(m.count)||m.count<0||m.count>MAX_RECORDS)throw Error('Pacote excede os limites ou é inválido.');
+  incoming={id:m.id,phase:m.phase,length:m.length,sha:m.sha,count:m.count,bytes:new Uint8Array(m.length),offset:0};progress(0,'Recebendo registros…');return;
+ }
+ if(m.kind==='end'){
+  if(!incoming||incoming.id!==m.id||!busy||incoming.offset!==incoming.length)throw Error('Pacote incompleto.');
+  const i=incoming;incoming=null;if(await hash(i.bytes)!==i.sha)throw Error('Falha de integridade. Registros recebidos não foram aplicados.');
+  ensureGen(gen);const parsed=JSON.parse(dec.decode(i.bytes));if(parsed.protocol!=='retencao-local-1'||!Array.isArray(parsed.records)||parsed.records.length!==i.count)throw Error('Formato incompatível.');
+  const newRecords=validateList(parsed.records);const added=await mergeList(newRecords,gen);busy.added+=added;
+  if(i.phase==='push'){await sendSnapshot(m.id,'return',gen)}else{sendJSON({kind:'complete',id:m.id,added:busy.added});finish('Sincronização concluída. '+busy.added+' registro(s) novo(s) neste aparelho. Integridade verificada.')}
+  return;
+ }
+ if(m.kind==='complete'&&busy?.mode==='respond'&&busy.id===m.id){finish('Sincronização concluída. '+busy.added+' registro(s) novo(s) neste aparelho. Integridade verificada.');return}
+ throw Error('Sequência de controle inesperada.')
+}
+$('sync').onclick=async()=>{if(busy||pendingWrite)return;const gen=epoch,id=uid();try{if(!ready||dc?.readyState!=='open')throw Error('Conecte os dois aparelhos primeiro.');setBusy('init',id);await sendSnapshot(id,'push',gen)}catch(e){if(gen===epoch)abort(errText(e),true)}};
+addEventListener('pagehide',()=>{try{dc?.close();pc?.close()}catch{}});
+(async()=>{setLocalActions(false);try{db=await openDB();const saved=await readDB();device=saved?.device||uid();records=validateList(saved?.records||[]);await writeDB({device,records});ready=true;render();setLocalActions(true);$('diagnostic').textContent=(window.RTCPeerConnection?'WebRTC disponível':'WebRTC indisponível')+' · '+(window.isSecureContext?'HTTPS / contexto seguro':'Contexto não seguro')+' · armazenamento separado ativo.';if(!window.RTCPeerConnection||!window.isSecureContext||!crypto.subtle){$('start').disabled=true;$('join').disabled=true;status('Incompatível','err');$('connHint').textContent='Abra a página pelo endereço HTTPS no Safari.';}}catch(e){ready=false;setLocalActions(false);$('diagnostic').textContent='Armazenamento local indisponível: '+errText(e);feedback('localFeedback','Abra pelo Safari no site publicado.','err')}})();
+})();
+</script>
+</body>
+</html>
