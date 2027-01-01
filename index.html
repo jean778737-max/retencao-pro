@@ -233,7 +233,7 @@ dialog.print-editor.pe-expanded{position:fixed;inset:0;margin:0;width:100vw;max-
 .pe-expanded .pe-tool-grid button{flex:0 0 auto;padding:5px 8px;min-height:40px}
 .pe-expanded:not(.pe-show-palette) .pe-palette-row,.pe-format-text:not(.pe-show-palette) .pe-palette-row{display:none}
 .pe-format-tabs{display:flex;gap:5px;width:100%;flex:1 0 100%}
-.pe-format-tabs button{flex:1;min-height:36px;padding:5px 7px;font-size:12px}
+.pe-format-tabs button{flex:1 1 0;min-width:0;min-height:36px;padding:5px 4px;font-size:12px;white-space:normal}
 .pe-format-control{display:flex;align-items:center;gap:10px;flex:1 0 100%;min-height:38px}
 .pe-format-control input[type=range]{flex:1;min-width:0;width:100%;min-height:32px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--accent);touch-action:pan-y}
 .pe-format-control output{min-width:51px;font-size:13px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
@@ -1946,8 +1946,12 @@ function refreshQuickPath(){const sel=$('#quickNode'),el=$('#quickPath');if(sel&
 function quickRegister(id=''){if(!quickOptions().size){showModal('Cadastre um assunto primeiro','<p>O caderno usa as matérias e os assuntos do edital. Adicione pelo menos uma matéria ou assunto.</p>',async()=>go('outline'),'Abrir edital');return}const preferred=N(id)&&N(id).kind!=='group'?id:lastQuick();qDialog(preferred,null,true)}
 // Prints anotados: a imagem permanece intacta. As marcações usam coordenadas da imagem.
 const printLimits={marks:500,points:5000,total:80000,text:6000};
+// The original editor wrapped long notes as narrow columns. Preserve that
+// as the default while allowing each note to choose a different width.
+const printTextWidthMin=15,printTextWidthMax=94,printTextWidthDefault=45;
 const printPalette=[['#ffe047','Amarelo'],['#ef4444','Vermelho'],['#16a34a','Verde'],['#2563eb','Azul'],['#a855f7','Roxo'],['#111111','Preto'],['#ffffff','Branco']];
 const isPrintNumber=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
+const printTextWrapWidth=m=>isPrintNumber(m?.wrapWidth,printTextWidthMin,printTextWidthMax)?m.wrapWidth:printTextWidthDefault;
 function validPrintEdit(edit){
  if(edit===null)return true;
  if(!edit||!Number.isSafeInteger(edit.width)||!Number.isSafeInteger(edit.height)||edit.width<1||edit.height<1||edit.width>32768||edit.height>32768||!Array.isArray(edit.marks)||edit.marks.length>printLimits.marks)return false;
@@ -1955,7 +1959,7 @@ function validPrintEdit(edit){
  for(const m of edit.marks){
   if(!m||!['pen','highlight','text'].includes(m.kind)||typeof m.color!=='string'||!/^#[0-9a-f]{6}$/i.test(m.color)||!isPrintNumber(m.size,.01,Math.max(edit.width,edit.height)))return false;
   if(m.kind==='text'){
-   if(!isPrintNumber(m.x,0,edit.width)||!isPrintNumber(m.y,0,edit.height)||typeof m.text!=='string'||!m.text.trim()||m.text.length>printLimits.text||m.angle!==undefined&&!isPrintNumber(m.angle,-180,180)||(m.freeX!==undefined||m.freeY!==undefined)&&(!isPrintNumber(m.freeX,0,edit.width)||!isPrintNumber(m.freeY,0,edit.height)))return false;
+   if(!isPrintNumber(m.x,0,edit.width)||!isPrintNumber(m.y,0,edit.height)||typeof m.text!=='string'||!m.text.trim()||m.text.length>printLimits.text||m.wrapWidth!==undefined&&!isPrintNumber(m.wrapWidth,printTextWidthMin,printTextWidthMax)||m.angle!==undefined&&!isPrintNumber(m.angle,-180,180)||(m.freeX!==undefined||m.freeY!==undefined)&&(!isPrintNumber(m.freeX,0,edit.width)||!isPrintNumber(m.freeY,0,edit.height)))return false;
   }else{
    if(!Array.isArray(m.points)||!m.points.length||m.points.length>printLimits.points||!m.points.every(p=>Array.isArray(p)&&p.length===2&&isPrintNumber(p[0],0,edit.width)&&isPrintNumber(p[1],0,edit.height)))return false;
    points+=m.points.length;if(points>printLimits.total)return false;
@@ -1995,7 +1999,8 @@ function printTextMetrics(text){
 function printTextGeometry(m,w,h){
  const angle=isPrintNumber(m.angle,-180,180)?m.angle:0,r=angle*Math.PI/180;
  const co=Math.abs(Math.cos(r)),si=Math.abs(Math.sin(r));
- const key=JSON.stringify([m.text,m.size,angle,w,h]);
+ const wrapWidth=printTextWrapWidth(m),widthRatio=wrapWidth/100;
+ const key=JSON.stringify([m.text,m.size,angle,w,h,wrapWidth]);
  if(printTextGeometryCache.has(key))return printTextGeometryCache.get(key);
  const metrics=new Map();
  function measure(v){
@@ -2009,7 +2014,7 @@ function printTextGeometry(m,w,h){
   const glyphs=segmenter?Array.from(segmenter.segment(p),x=>x.segment):Array.from(p);
   return glyphs.map(g=>({g,advance:measure(g).advance+.015,breakAfter:/^\s+$/u.test(g)}));
  });
- const textWidth=Math.min(co>1e-8?w*.94/co:Infinity,si>1e-8?h*.94/si:Infinity);
+ const textWidth=Math.min(co>1e-8?w*widthRatio/co:Infinity,si>1e-8?h*widthRatio/si:Infinity);
  const maxFont=Math.min(m.size,w*.26,h*.48),lineHeight=1.25;
  function layoutAt(font,widthFactor=1){
   const limit=Math.max(.01,textWidth*widthFactor/font-.7),lines=[];
@@ -2195,10 +2200,10 @@ async function openPrintEditor(src,saved,index,onSave){
  try{
   let dims=await printDimensions(src);
   const width=saved?.width||dims.width,height=saved?.height||dims.height;
-  let marks=structuredClone(saved?.marks||[]),past=[],future=[],current=null,pointer=null,dragText=null,textGesture=null,textPinch=null,textMulti=false,editingText=null,editingTextSize=null,editingTextAngle=null,editingCenter=null;
+  let marks=structuredClone(saved?.marks||[]),past=[],future=[],current=null,pointer=null,dragText=null,textGesture=null,textPinch=null,textMulti=false,editingText=null,editingTextSize=null,editingTextAngle=null,editingTextWidth=null,editingCenter=null;
   let tool='highlight',colors={highlight:'#ffe047',pen:'#ef4444',strike:'#ef4444',arrow:'#16a34a',text:'#111111'},size='medium',original=false,zoom=1,zoomFit=false,saving=false,expanded=false,paletteOpen=false,formatTab='color';
   const textSizeMax=Math.max(1,Math.floor(Math.min(width*.26,height*.48)));
-  let newTextSize=Math.min(textSizeMax,Math.max(1,Math.round(width*17/400))),newTextAngle=0;
+  let newTextSize=Math.min(textSizeMax,Math.max(1,Math.round(width*17/400))),newTextAngle=0,newTextWidth=printTextWidthDefault;
   const textColors=new Set(['#111111','#ef4444','#16a34a','#2563eb','#ffffff']);
   const dial=document.createElement('dialog');
   dial.id='printEditor';dial.className='print-editor';dial.setAttribute('aria-labelledby','printEditorTitle');
@@ -2206,7 +2211,7 @@ async function openPrintEditor(src,saved,index,onSave){
    <div class="pe-head"><div><h2 id="printEditorTitle">Editar print ${index+1}</h2><small>O print original é preservado. <span id="peCount">0 marcações</span></small></div><div class="pe-head-actions"><button type="button" class="secondary" data-pe="palette" aria-pressed="false" hidden>Cores</button><button type="button" class="secondary" data-pe="expand" aria-pressed="false">Expandir</button><button type="button" class="secondary pe-close" data-pe="cancel" aria-label="Fechar editor">✕</button></div></div>
    <div class="pe-tools" aria-label="Ferramentas">
     <div class="pe-tool-grid">${[['highlight','Marca-texto'],['pen','Caneta'],['strike','Riscar'],['arrow','Seta'],['text','Texto'],['eraser','Borracha'],['move','Navegar']].map(([v,l])=>`<button type="button" class="secondary" data-tool="${v}" aria-pressed="${v===tool}">${l}</button>`).join('')}</div>
-    <div class="pe-palette-row"><div id="peFormatTabs" class="pe-format-tabs" hidden aria-label="Formato do texto"><button type="button" class="secondary" data-format="color" aria-pressed="true">Cor</button><button type="button" class="secondary" data-format="size" aria-pressed="false">Tamanho</button><button type="button" class="secondary" data-format="angle" aria-pressed="false">Girar</button></div><div id="pePalette" class="pe-palette" aria-label="Cor">${printPalette.map(([c,label])=>`<button type="button" class="pe-color" style="--pe-color:${c}" data-color="${c}" aria-label="${label}" aria-pressed="false"></button>`).join('')}</div><select id="peSize" aria-label="Tamanho"><option value="small">Fino</option><option value="medium" selected>Médio</option><option value="large">Grosso</option></select><div id="peTextSizeRow" class="pe-format-control" hidden><input type="range" id="peTextSize" min="1" max="100" step="1" aria-label="Tamanho do texto"><output id="peTextSizeValue" for="peTextSize"></output></div><div id="peAngleRow" class="pe-format-control" hidden><input type="range" id="peAngle" min="-180" max="180" step="1" aria-label="Rotação do texto"><output id="peAngleValue" for="peAngle"></output></div></div>
+    <div class="pe-palette-row"><div id="peFormatTabs" class="pe-format-tabs" hidden aria-label="Formato do texto"><button type="button" class="secondary" data-format="color" aria-pressed="true">Cor</button><button type="button" class="secondary" data-format="size" aria-pressed="false">Tamanho</button><button type="button" class="secondary" data-format="width" aria-pressed="false">Largura</button><button type="button" class="secondary" data-format="angle" aria-pressed="false">Girar</button></div><div id="pePalette" class="pe-palette" aria-label="Cor">${printPalette.map(([c,label])=>`<button type="button" class="pe-color" style="--pe-color:${c}" data-color="${c}" aria-label="${label}" aria-pressed="false"></button>`).join('')}</div><select id="peSize" aria-label="Tamanho"><option value="small">Fino</option><option value="medium" selected>Médio</option><option value="large">Grosso</option></select><div id="peTextSizeRow" class="pe-format-control" hidden><input type="range" id="peTextSize" min="1" max="100" step="1" aria-label="Tamanho do texto"><output id="peTextSizeValue" for="peTextSize"></output></div><div id="peTextWidthRow" class="pe-format-control" hidden><input type="range" id="peTextWidth" min="${printTextWidthMin}" max="${printTextWidthMax}" step="1" aria-label="Largura da coluna de texto"><output id="peTextWidthValue" for="peTextWidth"></output></div><div id="peAngleRow" class="pe-format-control" hidden><input type="range" id="peAngle" min="-180" max="180" step="1" aria-label="Rotação do texto"><output id="peAngleValue" for="peAngle"></output></div></div>
     <div id="peTextWrap" class="hide"><label id="peTextLabel" for="peText">Digite e toque no print para inserir</label><div class="pe-text-entry"><textarea id="peText" rows="3" aria-describedby="peTextCount" placeholder="Escreva uma dica ou informação"></textarea><div class="pe-text-actions"><button type="button" class="secondary" data-pe="insertText">Fixar texto</button><button type="button" class="secondary" data-pe="cancelText" hidden>Cancelar edição</button></div></div><small id="peTextCount" class="muted" aria-live="polite"></small></div>
     <div class="pe-tool-help" id="peHelp" aria-live="polite"></div>
    </div>
@@ -2235,12 +2240,13 @@ async function openPrintEditor(src,saved,index,onSave){
    dial.classList.toggle('pe-format-text',textMode);
    const paletteButton=$p('[data-pe=palette]');paletteButton.hidden=!expanded&&!textMode;paletteButton.textContent=textMode?'Formato':'Cores';paletteButton.setAttribute('aria-pressed',String(paletteOpen));
    $p('#peFormatTabs').hidden=!textMode;$p('#pePalette').hidden=textMode&&formatTab!=='color';
-   $p('#peTextSizeRow').hidden=!textMode||formatTab!=='size';$p('#peAngleRow').hidden=!textMode||formatTab!=='angle';
+   $p('#peTextSizeRow').hidden=!textMode||formatTab!=='size';$p('#peTextWidthRow').hidden=!textMode||formatTab!=='width';$p('#peAngleRow').hidden=!textMode||formatTab!=='angle';
    $p('#peSize').hidden=textMode;
    dial.querySelectorAll('[data-format]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.format===formatTab));b.disabled=original});
-   const shownSize=editingText?(editingTextSize??editingText.size):newTextSize,shownAngle=editingText?(editingTextAngle??editingText.angle??0):newTextAngle;
+   const shownSize=editingText?(editingTextSize??editingText.size):newTextSize,shownAngle=editingText?(editingTextAngle??editingText.angle??0):newTextAngle,shownWidth=editingText?(editingTextWidth??printTextWrapWidth(editingText)):newTextWidth;
    const sizeRange=$p('#peTextSize');sizeRange.max=String(Math.max(textSizeMax,Math.ceil(shownSize)));sizeRange.min=String(Math.min(1,shownSize));sizeRange.value=String(shownSize);
    $p('#peTextSizeValue').textContent=(Math.round(shownSize*10)/10)+' px';
+   $p('#peTextWidth').value=String(shownWidth);$p('#peTextWidthValue').textContent=shownWidth+'%';
    $p('#peAngle').value=String(shownAngle);$p('#peAngleValue').textContent=shownAngle+'°';
    const textButton=$p('[data-pe=insertText]');textButton.textContent=editingText?'Atualizar texto':'Fixar texto';
    $p('#peTextLabel').textContent=editingText?'Editar anotação selecionada':'Digite e toque no print para inserir';
@@ -2253,7 +2259,7 @@ async function openPrintEditor(src,saved,index,onSave){
    view.classList.toggle('pe-drawing',!original&&tool!=='move');
    const displayed=printLogicalCount(marks);$p('#peCount').textContent=displayed+' marcaç'+(displayed===1?'ão':'ões');
    $p('#peTextWrap').classList.toggle('hide',tool!=='text'||original);printTextCount();
-   $p('#peHelp').textContent=original?'Visualizando a imagem sem marcações.':{highlight:'Arraste o dedo sobre a informação importante.',pen:'Escreva ou circule com o dedo.',strike:'Arraste sobre o trecho incorreto: fundo translúcido e risco reto, juntos.',arrow:'Arraste do trecho incorreto até a correção. A ponta aparece ao final do traço.',text:'Toque no print para inserir ou toque no texto existente para editar ou limpar. Para mover, arraste o texto; use dois dedos para ampliar ou reduzir.',eraser:'Toque em uma marcação para remover.',move:'Arraste para navegar pela imagem ampliada. Para mover anotações, use Texto.'}[tool];
+   $p('#peHelp').textContent=original?'Visualizando a imagem sem marcações.':{highlight:'Arraste o dedo sobre a informação importante.',pen:'Escreva ou circule com o dedo.',strike:'Arraste sobre o trecho incorreto: fundo translúcido e risco reto, juntos.',arrow:'Arraste do trecho incorreto até a correção. A ponta aparece ao final do traço.',text:'Toque para inserir ou editar. Em Formato → Largura, ajuste a coluna; arraste o texto para mover. Use dois dedos para ampliar ou reduzir.',eraser:'Toque em uma marcação para remover.',move:'Arraste para navegar pela imagem ampliada. Para mover anotações, use Texto.'}[tool];
    dial.querySelectorAll('[data-tool]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.tool===tool));b.disabled=original});
    dial.querySelectorAll('[data-color]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.color===colors[tool]));b.disabled=original||!colors[tool];b.hidden=tool==='text'&&!textColors.has(b.dataset.color)&&b.dataset.color!==colors.text});
    $p('#peSize').disabled=original||!colors[tool];
@@ -2314,19 +2320,20 @@ async function openPrintEditor(src,saved,index,onSave){
    const r=surface.getBoundingClientRect(),v=view.getBoundingClientRect();
    return point({clientX:Math.max(r.left,v.left)+12,clientY:Math.max(r.top,v.top)+12})||[0,0];
   }
-  function resetTextSelection(){editingText=null;editingTextSize=null;editingTextAngle=null;editingCenter=null}
+  function resetTextSelection(){editingText=null;editingTextSize=null;editingTextAngle=null;editingTextWidth=null;editingCenter=null}
   function editDirty(){
-   return !!editingText&&($p('#peText').value.trim()!==editingText.text||colors.text!==editingText.color||editingTextSize!==null&&editingTextSize!==editingText.size||editingTextAngle!==null&&editingTextAngle!==(editingText.angle??0)||editingCenter!==null);
+   return !!editingText&&($p('#peText').value.trim()!==editingText.text||colors.text!==editingText.color||editingTextSize!==null&&editingTextSize!==editingText.size||editingTextAngle!==null&&editingTextAngle!==(editingText.angle??0)||editingTextWidth!==null&&editingTextWidth!==printTextWrapWidth(editingText)||editingCenter!==null);
   }
   function editingDraft(){
    if(!editingText)return null;
    const old=editingText,value=$p('#peText').value.trim();
     if(value.length>printLimits.text)return old;
     const m={...old,text:value||old.text,color:colors.text,size:editingTextSize??old.size};
+   if(editingTextWidth!==null){if(editingTextWidth===printTextWidthDefault)delete m.wrapWidth;else m.wrapWidth=editingTextWidth}
    const angle=editingTextAngle??old.angle??0;
    if(angle!==0||old.angle!==undefined)m.angle=angle;
    // Keep the center fixed during rotation/size changes (unless constrained
-   // by an image border). Changing only the words or color preserves x/y.
+   // by an image border). Changing words, color or column width preserves x/y.
    if(editingCenter||m.size!==old.size||angle!==(old.angle??0)){
     const a=printTextLayout(old,width,height),b=printTextLayout(m,width,height),center=editingCenter||[a.cx,a.cy];
     return positionPrintText(m,width,height,center[0],center[1]);
@@ -2353,14 +2360,14 @@ async function openPrintEditor(src,saved,index,onSave){
     if(value.length>printLimits.text){fail('A anotação tem '+value.length+' caracteres. O limite é '+printLimits.text+'. Divida o texto antes de fixar; o conteúdo digitado continua aqui.');return false}
     if(!value){fail(editingText?'Digite o texto corrigido ou cancele a edição.':'Digite uma anotação ou toque em um texto já fixado.');return false}
    if(editingText){
-    const old=editingText,prevSize=editingTextSize,prevAngle=editingTextAngle,prevCenter=editingCenter;
+    const old=editingText,prevSize=editingTextSize,prevAngle=editingTextAngle,prevWidth=editingTextWidth,prevCenter=editingCenter;
     const replacement=editingDraft(),next=marks.map(m=>m===old?replacement:m),changed=editDirty();
     resetTextSelection();field.value='';paletteOpen=false;
-    if(changed&&!commit(next)){editingText=old;editingTextSize=prevSize;editingTextAngle=prevAngle;editingCenter=prevCenter;field.value=value;update();return false}
+    if(changed&&!commit(next)){editingText=old;editingTextSize=prevSize;editingTextAngle=prevAngle;editingTextWidth=prevWidth;editingCenter=prevCenter;field.value=value;update();return false}
     if(!changed)update();
     field.blur();fit();return true;
    }
-   let mark={kind:'text',color:colors.text,size:newTextSize,x:p[0],y:p[1],text:value,...(newTextAngle?{angle:newTextAngle}:{})};
+   let mark={kind:'text',color:colors.text,size:newTextSize,x:p[0],y:p[1],text:value,...(newTextAngle?{angle:newTextAngle}:{}),...(newTextWidth!==printTextWidthDefault?{wrapWidth:newTextWidth}:{})};
    const box=printTextLayout(mark,width,height);
    mark=positionPrintText(mark,width,height,p[0]+box.aw/2,p[1]+box.ah/2);
    if(!commit([...marks,mark]))return false;
@@ -2623,6 +2630,10 @@ async function openPrintEditor(src,saved,index,onSave){
   $p('#peTextSize').oninput=e=>{
    const v=Number(e.target.value);if(!isPrintNumber(v,.01,Math.max(width,height)))return;
    if(editingText)editingTextSize=v;else newTextSize=v;update();
+  };
+  $p('#peTextWidth').oninput=e=>{
+   const v=Number(e.target.value);if(!isPrintNumber(v,printTextWidthMin,printTextWidthMax))return;
+   if(editingText)editingTextWidth=v;else newTextWidth=v;update();
   };
   $p('#peAngle').oninput=e=>{
    const v=Number(e.target.value);if(!isPrintNumber(v,-180,180))return;
